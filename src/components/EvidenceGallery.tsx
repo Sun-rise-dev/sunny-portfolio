@@ -1,11 +1,10 @@
 /**
- * EvidenceGallery — 脱敏物证图集；无图时展示可验证说明，不伪造占位
+ * EvidenceGallery — 脱敏交付截图图集；私有客户/内网无图项目展示清晰可验证说明，绝不伪造截图
  */
 import type { WorkImage } from '../types'
 
 interface EvidenceGalleryProps {
   images?: WorkImage[]
-  /** 无截图时的可验证说明 */
   proofHint: string
 }
 
@@ -14,11 +13,12 @@ export default function EvidenceGallery({ images, proofHint }: EvidenceGalleryPr
     return (
       <section aria-labelledby="evidence-title">
         <h2 id="evidence-title" className="section-block-title">
-          可验证物证
+          可验证说明与保密边界
         </h2>
-        <p className="border border-dashed border-hairline bg-paper-deep/40 px-4 py-6 text-sm text-ink-soft">
-          {proofHint}
-        </p>
+        <div className="rounded-md border border-dashed border-line-strong bg-surface-muted px-5 py-5 flex items-start gap-3">
+          <span className="font-mono text-xs text-amberx shrink-0 mt-0.5">[NDA]</span>
+          <p className="text-sm text-ink-soft leading-relaxed">{proofHint}</p>
+        </div>
       </section>
     )
   }
@@ -26,22 +26,25 @@ export default function EvidenceGallery({ images, proofHint }: EvidenceGalleryPr
   return (
     <section aria-labelledby="evidence-title">
       <h2 id="evidence-title" className="section-block-title">
-        交付物证（脱敏）
+        脱敏交付物证截图
       </h2>
+      <p className="text-xs text-ink-muted mb-4">{proofHint}</p>
       <div className="grid sm:grid-cols-2 gap-4">
         {images.map((item) => (
-          <figure key={item.src} className="border border-hairline bg-paper overflow-hidden">
+          <figure key={item.src} className="bp-card overflow-hidden bg-surface-muted">
             <img
               src={item.src}
               alt={item.caption}
               width={item.width ?? 1280}
               height={item.height ?? 800}
-              className="w-full h-auto object-cover"
+              className="w-full h-auto object-cover border-b border-line"
               style={{ aspectRatio: `${item.width ?? 1280} / ${item.height ?? 800}` }}
               loading="lazy"
               decoding="async"
             />
-            <figcaption className="px-3 py-2 text-ink-faint text-xs">{item.caption}</figcaption>
+            <figcaption className="px-3.5 py-2.5 text-ink-soft text-xs font-mono">
+              {item.caption}
+            </figcaption>
           </figure>
         ))}
       </div>

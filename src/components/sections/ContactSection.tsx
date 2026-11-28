@@ -1,53 +1,47 @@
 /**
- * 联系区 + 页脚
+ * 05 联系与页脚区 — 邮件直达 + 一键复制邮箱 + GitHub（严格不公开手机号）
  */
-import config, { type SocialLink } from '../../config'
-import { revealDelay } from '../../hooks'
+import config from '../../config'
+import { CopyEmailButton } from '../ui'
 
 export default function ContactSection() {
   return (
     <>
-      <section id="contact" aria-labelledby="contact-title" className="hairline bg-paper-deep/30">
+      <section id="contact" aria-labelledby="contact-title" className="bp-divider bg-surface-muted/45">
         <div className="section-shell">
-          <header className="section-head reveal">
-            <div className="section-index">04 · Contact</div>
-            <h2 id="contact-title" className="section-title">联系</h2>
-            <p className="section-sub">
-              {config.statusText}。邮件与 GitHub 直达，看到即回。
+          <div className="bp-card p-6 sm:p-8 md:p-10 bg-surface blueprint-grid">
+            <div className="section-index">05 // CONTACT</div>
+            <h2 id="contact-title" className="section-title !mt-2.5">
+              把下一个 AI 定制方案，做成生产可用的业务链路。
+            </h2>
+            <p className="text-ink-soft text-sm md:text-base mt-3 max-w-2xl leading-relaxed">
+              {config.locationScope} · {config.availability}。欢迎联系交流 AI 解决方案、企业私有化应用实施与 FDE 项目交付机会，邮件看到即回。
             </p>
-          </header>
 
-          <div className="border border-hairline bg-paper p-6 md:p-10 reveal" style={revealDelay(0.08)}>
-            <p className="font-serif text-2xl md:text-4xl font-black text-ink leading-snug max-w-2xl">
-              把下一件 AI 落地的事，<span className="text-vermilion">做成客户能用的东西</span>。
-            </p>
-            <p className="text-ink-soft text-sm md:text-base mt-4 max-w-xl leading-relaxed">
-              {config.description}
-            </p>
-            <div className="flex flex-wrap items-center gap-3 mt-8">
-              <a href={config.contactEmail} className="btn-accent">
-                {config.ctaText}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a href={config.contactEmail} className="btn-primary">
+                发送邮件 ↗
               </a>
-              {config.socialLinks.map((link: SocialLink) => (
-                <a
-                  key={link.name}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-outline"
-                >
-                  {link.name} ↗
-                </a>
-              ))}
+              <CopyEmailButton email={config.emailAddress} />
+              <a
+                href={config.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost"
+              >
+                GitHub · Sun-rise-dev ↗
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="hairline">
-        <div className="max-w-5xl mx-auto px-6 md:px-10 py-8 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-ink-faint">
-          <span>© 2026 {config.realName} · {config.title}</span>
-          <span>React · Vite · GitHub Pages</span>
+      <footer className="bp-divider bg-canvas">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 md:px-10 py-7 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-ink-muted">
+          <span>
+            © 2026 {config.realName} · {config.title}
+          </span>
+          <span>React · Vite · Obsidian Blueprint · GitHub Pages</span>
         </div>
       </footer>
     </>

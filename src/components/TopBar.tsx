@@ -1,5 +1,5 @@
 /**
- * 顶部导航 — 作品 / 方法 / 关于 / 联系；移动端常驻联系 + disclosure 菜单
+ * 顶部导航栏 — 暗色工程顶栏 + 2px 信号青阅读进度条 + 移动端无障碍折叠菜单
  */
 import { useState, useEffect, useRef } from 'react'
 import config from '../config'
@@ -18,12 +18,13 @@ export default function TopBar({ mode, activeSection, onNavSection }: TopBarProp
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
+  // 点击导航后收起移动菜单并触发章节定位
   const handleNav = (id: SectionId) => {
     onNavSection(id)
     setMenuOpen(false)
   }
 
-  // Escape / 点击外部关闭；打开时焦点移入首项
+  // 菜单展开时支持 Escape 与点击外部关闭，并将焦点引导至首项
   useEffect(() => {
     if (!menuOpen) return
     menuRef.current?.querySelector<HTMLButtonElement>('button')?.focus()
@@ -54,40 +55,50 @@ export default function TopBar({ mode, activeSection, onNavSection }: TopBarProp
 
   return (
     <>
+      {/* 顶部细阅读进度条 */}
       <div
-        className="fixed top-0 left-0 h-[2px] z-50 bg-vermilion"
-        style={{ width: `${progress}%`, transition: 'width 0.15s ease-out' }}
+        className="fixed top-0 left-0 h-[2px] z-50 bg-signal"
+        style={{ width: `${progress}%`, transition: 'width 0.12s ease-out' }}
         aria-hidden="true"
       />
       <header className="fixed top-0 left-0 right-0 z-40">
         <nav
           aria-label="主导航"
-          className="px-4 md:px-10 py-3 flex items-center justify-between bg-paper/90 border-b border-hairline"
+          className="px-4 sm:px-6 md:px-10 h-16 flex items-center justify-between bg-canvas/85 border-b border-line"
           style={{ backdropFilter: 'blur(12px)' }}
         >
+          {/* 左侧工程标识 */}
           <button
             type="button"
             onClick={() => handleNav('hero')}
-            className="group flex items-center gap-2.5 shrink-0 min-h-11"
-            aria-label={`${config.realName} — 返回封面`}
+            className="group flex items-center gap-3 shrink-0 min-h-[44px]"
+            aria-label={`${config.realName} — 返回顶部概览`}
           >
-            <div className="w-9 h-9 flex items-center justify-center font-black text-white text-base bg-vermilion">
+            <div className="w-8 h-8 rounded flex items-center justify-center font-mono font-bold text-canvas text-sm bg-signal">
               {config.initials}
             </div>
-            <div className="hidden sm:block text-left">
-              <div className="text-ink font-bold text-sm leading-tight">{config.realName}</div>
-              <div className="text-ink-faint text-[10px] font-mono">{config.title}</div>
+            <div className="text-left">
+              <div className="text-ink font-semibold text-sm leading-tight flex items-center gap-2">
+                <span>{config.realName}</span>
+                <span className="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-elevated border border-line text-signal">
+                  FDE
+                </span>
+              </div>
+              <div className="hidden sm:block text-ink-muted text-[11px] font-mono leading-tight mt-0.5">
+                {config.shortRole}
+              </div>
             </div>
           </button>
 
+          {/* 中部桌面端锚点 */}
           <div className="hidden lg:flex items-center gap-1">
             {mode === 'case' && (
               <button
                 type="button"
                 onClick={() => handleNav('works')}
-                className="mr-2 px-3 py-2 text-sm text-vermilion font-medium min-h-11"
+                className="mr-3 px-3 py-2 text-sm text-signal font-mono hover:text-ink transition-colors min-h-[44px]"
               >
-                ← 返回主页
+                ← 返回案例列表
               </button>
             )}
             {NAV_SECTIONS.map((id) => {
@@ -98,28 +109,31 @@ export default function TopBar({ mode, activeSection, onNavSection }: TopBarProp
                   type="button"
                   onClick={() => handleNav(id)}
                   aria-current={active ? 'true' : undefined}
-                  className={`relative px-3 py-2 text-sm transition-colors min-h-11 ${
-                    active ? 'text-ink font-semibold' : 'text-ink-faint hover:text-ink'
+                  className={`relative px-3.5 py-2 text-sm transition-colors min-h-[44px] ${
+                    active ? 'text-ink font-semibold' : 'text-ink-soft hover:text-ink'
                   }`}
                 >
                   {SECTION_LABELS[id]}
                   {active && (
-                    <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-vermilion" />
+                    <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] bg-signal rounded-full" />
                   )}
                 </button>
               )
             })}
           </div>
 
+          {/* 右侧常驻联系与移动菜单开关 */}
           <div className="flex items-center gap-2">
-            {/* 移动端常驻联系入口 */}
-            <a href={config.contactEmail} className="btn-accent !px-3 !py-2 !text-xs sm:!px-4">
-              联系
+            <a
+              href={config.contactEmail}
+              className="btn-primary !px-3.5 !py-1.5 !min-h-[38px] !text-xs sm:!text-sm"
+            >
+              邮件联系
             </a>
             <button
               ref={menuButtonRef}
               type="button"
-              className="lg:hidden w-11 h-11 flex items-center justify-center text-ink border border-hairline bg-paper"
+              className="lg:hidden w-11 h-11 rounded flex items-center justify-center text-ink border border-line bg-surface hover:border-signal/60 transition-colors"
               aria-label={menuOpen ? '关闭导航菜单' : '打开导航菜单'}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-menu"
@@ -136,14 +150,23 @@ export default function TopBar({ mode, activeSection, onNavSection }: TopBarProp
           </div>
         </nav>
 
-        {/* disclosure：不用不完整的 role=menu */}
+        {/* 移动端展开导航面板 */}
         {menuOpen && (
           <div
             ref={menuRef}
             id="mobile-nav-menu"
-            className="lg:hidden px-4 py-3 flex flex-col gap-1 bg-paper border-b border-hairline"
-            style={{ animation: 'slideDown 0.25s ease-out both' }}
+            className="lg:hidden px-4 py-3 flex flex-col gap-1 bg-surface border-b border-line-strong shadow-2xl"
+            style={{ animation: 'slideDown 0.2s ease-out both' }}
           >
+            {mode === 'case' && (
+              <button
+                type="button"
+                onClick={() => handleNav('works')}
+                className="text-left px-4 py-3 text-sm font-mono text-signal min-h-[44px]"
+              >
+                ← 返回交付案例列表
+              </button>
+            )}
             {NAV_SECTIONS.map((id) => {
               const active = mode === 'home' && activeSection === id
               return (
@@ -152,8 +175,8 @@ export default function TopBar({ mode, activeSection, onNavSection }: TopBarProp
                   type="button"
                   onClick={() => handleNav(id)}
                   aria-current={active ? 'true' : undefined}
-                  className={`text-left px-4 py-3 text-sm font-medium min-h-11 transition-colors ${
-                    active ? 'text-vermilion bg-vermilion/5' : 'text-ink-soft'
+                  className={`text-left px-4 py-3 rounded text-sm font-medium min-h-[44px] transition-colors ${
+                    active ? 'text-signal bg-signal/10' : 'text-ink-soft hover:text-ink hover:bg-surface-elevated'
                   }`}
                 >
                   {SECTION_LABELS[id]}

@@ -1,9 +1,9 @@
 /**
- * 共享 UI 小件 — Counter、标签、区块标题、页面切换动画、统计卡
+ * 共享工程 UI 基础组件 — Counter 计数、语义标签、页面过渡与一键复制邮箱按钮
  */
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 
-/** 进入视口后从 0 计数到目标值的动画数字 */
+/** 进入视口后从 0 平滑计数到目标值（减少动效偏好下直达终值） */
 export function Counter({
   target,
   suffix = '',
@@ -19,8 +19,10 @@ export function Counter({
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setStarted(true) },
-      { threshold: 0.3 }
+      ([entry]) => {
+        if (entry.isIntersecting) setStarted(true)
+      },
+      { threshold: 0.25 }
     )
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
@@ -28,86 +30,98 @@ export function Counter({
 
   useEffect(() => {
     if (!started) return
-    let s: number | null = null
+    let frameId: number | null = null
     const startTime = performance.now()
-    // 减少动效时几乎瞬时到达终值
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1800
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 900
+
     const animate = (now: number) => {
       const p = Math.min((now - startTime) / duration, 1)
       const eased = 1 - Math.pow(1 - p, 3)
-      setCount(Math.floor(target * eased))
-      if (p < 1) s = requestAnimationFrame(animate)
+      setCount(Math.round(target * eased))
+      if (p < 1) frameId = requestAnimationFrame(animate)
     }
-    s = requestAnimationFrame(animate)
-    return () => { if (s) cancelAnimationFrame(s) }
+
+    frameId = requestAnimationFrame(animate)
+    return () => {
+      if (frameId != null) cancelAnimationFrame(frameId)
+    }
   }, [started, target])
 
-  return <span ref={ref}>{prefix}{count}{suffix}</span>
-}
-
-/** 纸面胶囊标签；color 提供时以前置色点表示（工具卡片分类用） */
-export function Tag({ children, color }: { children: ReactNode; color?: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider text-ink-soft bg-paper border border-hairline">
-      {color && (
-        <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
-      )}
-      {children}
+    <span ref={ref}>
+      {prefix}
+      {count}
+      {suffix}
     </span>
   )
 }
 
-/** 区块标题（左侧朱红方块）；as 控制语义层级，默认 h2，页面主标题传 h1 */
-export function SectionTitle({
+/** 语义化工程徽章标签 */
+export function Tag({
   children,
-  sub,
-  as: Heading = 'h2',
+  tone = 'neutral',
 }: {
   children: ReactNode
-  sub?: string
-  as?: 'h1' | 'h2'
+  tone?: 'neutral' | 'cyan' | 'amber' | 'ok'
 }) {
-  return (
-    <div className="flex items-baseline gap-3 mb-6">
-      <span className="w-2 h-2 bg-vermilion shrink-0" aria-hidden="true" />
-      <Heading className="text-ink font-serif font-bold text-xl md:text-2xl tracking-tight">{children}</Heading>
-      {sub && <span className="text-ink-faint text-xs font-mono">{sub}</span>}
-    </div>
-  )
+  const toneClass =
+    tone === 'cyan'
+      ? 'badge-cyan'
+      : tone === 'amber'
+        ? 'badge-amber'
+        : tone === 'ok'
+          ? 'badge-ok'
+          : 'chip-tech !py-0.5 !text-[11px]'
+
+  return <span className={toneClass}>{children}</span>
 }
 
-/** 页面切换 fadeIn 包装 */
+/** 页面切换轻淡入容器 */
 export function PageTransition({ children }: { children: ReactNode }) {
-  return (
-    <div style={{ animation: 'fadeIn 0.4s ease-out both' }}>
-      {children}
-    </div>
-  )
+  return <div style={{ animation: 'fadeIn 0.3s ease-out both' }}>{children}</div>
 }
 
-/** 统计数字卡片（首页 Hero 用） */
-export function StatCard({
-  value,
-  suffix,
-  prefix,
-  label,
-  delay,
+/** 一键复制邮箱按钮，带无障碍状态播报（aria-live） */
+export function CopyEmailButton({
+  email,
+  className = '',
 }: {
-  value: number
-  suffix: string
-  prefix?: string
-  label: string
-  delay: number
+  email: string
+  className?: string
 }) {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(email)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2200)
+    } catch {
+      // 剪贴板 API 不可用时降级触发 mailto，保证按钮始终有可用响应
+      window.location.href = `mailto:${email}`
+    }
+  }
+
   return (
-    <div
-      className="paper-card p-4 md:p-5 rounded-2xl"
-      style={{ animation: `slideUp 0.7s ease-out ${delay}s both` }}
+    <button
+      type="button"
+      onClick={handleCopy}
+      className={`btn-ghost ${className}`}
+      aria-label={copied ? '邮箱已复制到剪贴板' : `复制邮箱 ${email}`}
     >
-      <div className="stat-num">
-        <Counter target={value} suffix={suffix} prefix={prefix} />
-      </div>
-      <div className="text-ink-faint text-[10px] mt-1.5 uppercase tracking-widest font-mono">{label}</div>
-    </div>
+      <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        {copied ? (
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+        ) : (
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+          />
+        )}
+      </svg>
+      <span aria-live="polite">{copied ? '已复制邮箱' : `复制 ${email}`}</span>
+    </button>
   )
 }

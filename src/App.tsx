@@ -1,5 +1,5 @@
 /**
- * 应用根组件 — Hash 路由（主页 / 作品详情）+ ErrorBoundary + 懒加载详情
+ * 应用根组件 — Hash 路由（主页 / 交付档案详情）+ ErrorBoundary + 详情页分包懒加载
  */
 import React, { Suspense, lazy } from 'react'
 import './index.css'
@@ -11,20 +11,22 @@ import TopBar from './components/TopBar'
 import HomePage from './HomePage'
 import { PageTransition } from './components/ui'
 
-/** 详情页分包：非首屏按需加载 */
+/** 详情页与 SVG 架构蓝图按需分包，保持首屏主 JS gzip 远低于 CI 100KB 门禁 */
 const CaseDetailPage = lazy(() => import('./components/CaseDetailPage'))
 
+/** 根据当前路由动态更新浏览器标题 */
 function useDocumentTitle(page: PageId, caseId: CaseId | null) {
   React.useEffect(() => {
     if (page === 'case' && caseId) {
-      const c = getWork(caseId)
-      document.title = c ? `${c.title} | ${config.siteTitle}` : config.siteTitle
+      const work = getWork(caseId)
+      document.title = work ? `${work.title} | ${config.siteTitle}` : config.siteTitle
       return
     }
     document.title = config.siteTitle
   }, [page, caseId])
 }
 
+/** 顶层异常边界，避免单组件报错造成整页白屏 */
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
   { hasError: boolean; errorMsg: string }
@@ -45,19 +47,19 @@ class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-paper flex items-center justify-center">
+        <div className="min-h-screen bg-canvas flex items-center justify-center">
           <div className="text-center space-y-4 px-6">
-            <h2 className="text-vermilion text-xl font-bold">页面遇到了一个小问题</h2>
-            <p className="text-ink-soft text-sm">{this.state.errorMsg || '未知错误'}</p>
+            <h2 className="text-amberx text-xl font-bold font-mono">SYSTEM FALLBACK</h2>
+            <p className="text-ink-soft text-sm">{this.state.errorMsg || '页面渲染出现异常'}</p>
             <button
               type="button"
               onClick={() => {
                 this.setState({ hasError: false, errorMsg: '' })
                 window.location.reload()
               }}
-              className="btn-accent"
+              className="btn-primary"
             >
-              刷新页面
+              重新加载页面
             </button>
           </div>
         </div>
@@ -77,13 +79,15 @@ export default function App() {
 
   useDocumentTitle(page, activeCaseId)
 
-  /** 打开详情前记录主页滚动，便于返回恢复 */
+  // 从主页打开详情时记录滚动位置，方便返回恢复；在详情页内切换上下篇时直接置顶
   const openCase = React.useCallback(
     (id: CaseId) => {
-      homeScrollY.current = window.scrollY
+      if (page === 'home') {
+        homeScrollY.current = window.scrollY
+      }
       nav('case', id)
     },
-    [nav]
+    [nav, page]
   )
 
   const handleNavSection = React.useCallback(
@@ -98,12 +102,11 @@ export default function App() {
     [page, nav]
   )
 
-  const activeCase =
-    page === 'case' && activeCaseId ? getWork(activeCaseId) ?? null : null
+  const activeCase = page === 'case' && activeCaseId ? getWork(activeCaseId) ?? null : null
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-paper text-ink overflow-x-hidden">
+      <div className="min-h-screen bg-canvas text-ink overflow-x-hidden">
         <a href="#main-content" className="skip-link">
           跳转到主内容
         </a>
@@ -112,14 +115,15 @@ export default function App() {
           {activeCase ? (
             <Suspense
               fallback={
-                <div className="min-h-screen flex items-center justify-center text-ink-faint text-sm">
-                  加载交付档案…
+                <div className="min-h-screen flex items-center justify-center font-mono text-ink-muted text-sm">
+                  LOADING BLUEPRINT ARCHIVE...
                 </div>
               }
             >
               <CaseDetailPage
                 data={activeCase}
                 onBack={() => handleNavSection('works')}
+                onSelectCase={openCase}
               />
             </Suspense>
           ) : (

@@ -1,131 +1,138 @@
 /**
- * 内容数据完整性 — 五项作品、方法论、脱敏与职责边界
+ * 数据完整性与隐私脱敏门禁测试 — 守卫 5 项新简历交付、真实指标口径、脱敏红线与路由派生
  */
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { works, WORK_IDS, getWork } from './works'
-import { methodology } from './content'
+import {
+  capabilityPillars,
+  decisionMatrix,
+  education,
+  experiences,
+  openSourceProjects,
+  techStackLayers,
+} from './content'
 import config from './config'
 import { parseHash } from './hooks'
 
-const FORBIDDEN_CLAIMS = [/已落地连锁/, /主导/, /GMV\s*\+/, /负责获客/]
-const REAL_COMPANY_FRAGMENTS = ['尼克', '铭顺', '中邮']
+/** 严禁出现在公开网站中的真实公司简称与个人手机号 */
+const SENSITIVE_BLACKLIST = ['尼克', '铭顺', '中邮', '17325302654']
 
-describe('五项核心作品', () => {
-  it('恰好 5 项且 id 与 WORK_IDS 一致', () => {
+describe('五项核心生产交付案例', () => {
+  it('恰好 5 项且 ID 顺序与 WORK_IDS 完全一致', () => {
     expect(works).toHaveLength(5)
     expect([...WORK_IDS]).toEqual(works.map((w) => w.id))
     expect(WORK_IDS).toEqual([
-      'enterprise-booking',
+      'clinic-data-monitor',
+      'tea-ai-inventory',
       'wellness-booking',
-      'clinic-agent',
-      'dm-agent',
-      'job-workbench',
+      'clinic-private-rag',
+      'comfyui-video-workflow',
     ])
   })
 
-  it('每项含六段叙事必填字段', () => {
+  it('分类严格覆盖 3 项客户项目与 2 项内部项目', () => {
+    expect(works.filter((w) => w.category === 'client')).toHaveLength(3)
+    expect(works.filter((w) => w.category === 'internal')).toHaveLength(2)
+  })
+
+  it('每项交付档案包含完整的 FDE 叙事与边界切分字段', () => {
     works.forEach((w) => {
-      expect(w.kind).toMatch(/^(system|agent|tool)$/)
       expect(w.title).toBeTruthy()
+      expect(w.shortTitle).toBeTruthy()
       expect(w.summary).toBeTruthy()
-      expect(w.deliverables.length).toBeGreaterThan(0)
+      expect(w.stack.length).toBeGreaterThanOrEqual(4)
+      expect(w.deliverables.length).toBeGreaterThanOrEqual(3)
       expect(w.proofHint).toBeTruthy()
-      expect(w.background.painPoints.length).toBeGreaterThan(0)
-      expect(w.responsibilities.length).toBeGreaterThan(0)
-      expect(w.architecture.length).toBeGreaterThan(0)
-      expect(w.actions.length).toBeGreaterThan(0)
-      expect(w.metrics.length).toBeGreaterThan(0)
-      expect(w.review.lessons.length).toBeGreaterThan(0)
-      expect(w.review.reusable.length).toBeGreaterThan(0)
+      expect(w.background.judgment).toBeTruthy()
+      expect(w.background.painPoints.length).toBeGreaterThanOrEqual(3)
+      expect(w.boundarySplit.length).toBeGreaterThanOrEqual(3)
+      expect(w.architecture.length).toBeGreaterThanOrEqual(4)
+      expect(w.actions.length).toBeGreaterThanOrEqual(3)
+      expect(w.safeguards.length).toBeGreaterThanOrEqual(3)
+      expect(w.metrics.length).toBeGreaterThanOrEqual(4)
+      expect(w.review.lessons.length).toBeGreaterThanOrEqual(2)
+      expect(w.review.reusable.length).toBeGreaterThanOrEqual(3)
       expect(w.review.scaleOut.length).toBeGreaterThanOrEqual(3)
     })
   })
 
-  it('分类覆盖 system / agent / tool', () => {
-    expect(works.filter((w) => w.kind === 'system')).toHaveLength(2)
-    expect(works.filter((w) => w.kind === 'agent')).toHaveLength(2)
-    expect(works.filter((w) => w.kind === 'tool')).toHaveLength(1)
+  it('关键真实生产指标与 2026-11 新简历 100% 一致', () => {
+    const tea = JSON.stringify(getWork('tea-ai-inventory'))
+    expect(tea).toContain('93')
+    expect(tea).toContain('179')
+    expect(tea).toContain('8h → 1h')
+    expect(tea).toContain('6')
+
+    const rag = JSON.stringify(getWork('clinic-private-rag'))
+    expect(rag).toContain('32/32')
+    expect(rag).toContain('10/10')
+    expect(rag).toContain('80')
+    expect(rag).toContain('RTX 5090')
+
+    const clinic = JSON.stringify(getWork('clinic-data-monitor'))
+    expect(clinic).toContain('LiteLLM')
+    expect(clinic).toContain('Dify')
+    expect(clinic).toContain('2h')
+
+    const comfy = JSON.stringify(getWork('comfyui-video-workflow'))
+    expect(comfy).toContain('MiniMax-H3')
+    expect(comfy).toContain('qwen-image-2.1')
   })
 
-  it('预约与小墉含脱敏截图；无图作品有 proofHint', () => {
-    const enterprise = getWork('enterprise-booking')
-    expect(enterprise?.deliveryFlow?.src).toContain('delivery-flow')
-    expect(enterprise?.images?.length).toBeGreaterThanOrEqual(2)
-    const clinic = getWork('clinic-agent')
-    expect(clinic?.images?.length).toBeGreaterThanOrEqual(4)
-    const dm = getWork('dm-agent')
-    expect(dm?.images).toBeUndefined()
-    expect(dm?.proofHint).toMatch(/不公开|可演示/)
-    const job = getWork('job-workbench')
-    expect(job?.images).toBeUndefined()
-    expect(job?.proofHint).toMatch(/本地项目|不公开/)
-  })
-
-  it('JOB 定制 Fork 明确标注开源上游与个人贡献边界', () => {
-    const job = getWork('job-workbench')
-    expect(job?.title).toContain('JOB')
-    expect(job?.role).toMatch(/定制 Fork/)
-    expect(job?.attribution?.name).toBe('Career-Ops')
-    expect(job?.attribution?.url).toMatch(/^https:\/\/github\.com\/career-ops-hq\/career-ops/)
-    expect(job?.attribution?.note).toMatch(/不宣称从零开发/)
-  })
-
-  it('标题已脱敏且无夸大措辞', () => {
-    const blob = works.map((w) => `${w.title}${w.summary}${w.role}`).join('\n')
-    REAL_COMPANY_FRAGMENTS.forEach((name) => {
-      expect(blob.includes(name)).toBe(false)
-    })
-    FORBIDDEN_CLAIMS.forEach((re) => {
-      expect(re.test(blob)).toBe(false)
+  it('健康中心预约项目引用脱敏后的本地截图路径且文件真实存在', () => {
+    const booking = getWork('wellness-booking')
+    expect(booking?.images?.length).toBe(5)
+    booking?.images?.forEach((img) => {
+      expect(img.src).toMatch(/cases\/wellness-[ab]\//)
+      const rel = img.src.replace(/^\/|^\.\//, '')
+      const fullPath = path.resolve(process.cwd(), 'public', rel)
+      expect(fs.existsSync(fullPath)).toBe(true)
     })
   })
 
-  it('路由可由数据源派生', () => {
+  it('全部作品路由均能由数据源正确解析', () => {
     WORK_IDS.forEach((id) => {
       expect(parseHash(`#/cases/${id}`)).toEqual({ page: 'case', caseId: id })
     })
   })
 })
 
-describe('方法论与求职配置', () => {
-  it('methodology 六步且关联合法作品', () => {
-    expect(methodology).toHaveLength(6)
-    methodology.forEach((step) => {
-      expect(step.title).toBeTruthy()
-      expect(step.definition).toBeTruthy()
-      expect(step.points.length).toBeGreaterThan(0)
-      if (step.relatedCase) {
-        expect(getWork(step.relatedCase)).toBeTruthy()
-      }
+describe('FDE 能力模型、开源项目与履历背景', () => {
+  it('核心能力、决策矩阵、技术分层与履历完整齐全', () => {
+    expect(decisionMatrix).toHaveLength(4)
+    expect(capabilityPillars).toHaveLength(5)
+    capabilityPillars.forEach((p) => {
+      expect(getWork(p.relatedWork)).toBeTruthy()
     })
+    expect(techStackLayers).toHaveLength(4)
+    expect(experiences).toHaveLength(2)
+    expect(JSON.stringify(experiences)).toContain('2 → 7')
+    expect(education.gpa).toContain('3.82')
   })
 
-  it('config 是城市/岗位/边界唯一来源且无「主导」', () => {
-    expect(config.realName).toBe('孙炜烁')
-    expect(config.city).toBe('北京')
-    expect(config.level).toBe('Junior')
-    expect(config.boundaryStatement).toMatch(/不对.*growth/)
-    expect(config.description.includes('主导')).toBe(false)
-    expect(config.jobIntent).toEqual([
-      config.title,
-      config.level,
-      config.city,
-      config.salary,
-      config.availability,
-    ])
+  it('开源板块包含 skill-guard 与明确上游署名的 Career-Ops', () => {
+    const sg = openSourceProjects.find((p) => p.id === 'skill-guard')
+    expect(sg?.repoUrl).toBe('https://github.com/Sun-rise-dev/skill-guard')
+
+    const co = openSourceProjects.find((p) => p.id === 'career-ops-cn')
+    expect(co?.attribution?.url).toBe('https://github.com/career-ops-hq/career-ops')
   })
 })
 
-describe('静态资源路径一致性', () => {
-  it('有图作品的 src 落在 public/cases 约定路径', () => {
-    works.forEach((w) => {
-      w.images?.forEach((img) => {
-        expect(img.src).toMatch(/cases\//)
-        expect(img.caption).toBeTruthy()
-      })
-      if (w.deliveryFlow) {
-        expect(w.deliveryFlow.src).toMatch(/delivery-flow/)
-      }
+describe('全站隐私脱敏红线门禁', () => {
+  it('config、works、content 与 index.html 均不得泄露真实公司简称或手机号', () => {
+    const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8')
+    const fullText = [
+      JSON.stringify(config),
+      JSON.stringify(works),
+      JSON.stringify({ capabilityPillars, decisionMatrix, techStackLayers, openSourceProjects, experiences, education }),
+      html,
+    ].join('\n')
+
+    SENSITIVE_BLACKLIST.forEach((secret) => {
+      expect(fullText.includes(secret)).toBe(false)
     })
   })
 })

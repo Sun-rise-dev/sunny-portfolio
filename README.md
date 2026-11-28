@@ -1,56 +1,50 @@
-# 孙炜烁 · 求职作品集
+# 孙炜烁 · AI 解决方案 / 应用实施 / 项目交付（FDE）作品集
 
-纯静态 React/Vite 作品集，面向从简历顶部链接进入的招聘方。线上地址：
+纯静态 React 19 + TypeScript + Vite 作品集，采用 **Obsidian Blueprint（暗色工程蓝图）** 视觉体系，零外部字体与第三方脚本依赖，面向招聘方与技术面试官呈现真实生产交付档案。
 
-**https://sun-rise-dev.github.io/sunny-portfolio/**
+线上地址：**https://sun-rise-dev.github.io/sunny-portfolio/**
 
-## 定位
+## 核心定位与内容架构
 
-- 岗位：AI 应用落地 / 实施交付（Junior）
-- 主路径五项作品：企业员工预约、康养预约 0→1、诊所「小墉」智能客服、汽车饰品店私信智能体、JOB AI 求职工作台
-- JOB 是基于开源 [Career-Ops](https://github.com/career-ops-hq/career-ops) 的个人定制 Fork，展示中文画像、工作流整合与四平台浏览安全门禁
-- 无后端 / CMS / 统计服务；联系方式为邮件与 GitHub
+- **求职意向**：AI 解决方案 / 应用实施 / 项目交付（FDE） · 全国重点城市可到岗 · 一周内到岗 · 2 年经验
+- **五项生产交付案例（3 客户项目 + 2 内部项目）**：
+  1. `clinic-data-monitor` — 某诊所业务系统数据出口与监控层（零新增硬件本地脱敏路由 + Coze 迁 Dify）
+  2. `tea-ai-inventory` — 某茶饮 AI 库存管理系统（13 周生产数据：93% 自动处理、去重 179 条、对账 8h→1h）
+  3. `wellness-booking` — 健康中心预约系统（多实体配置化复用独立私有交付 + 脱敏截图）
+  4. `clinic-private-rag` — 自有诊所私有化知识库问答助手（RTX 5090 全内网：40 题 80%、召回 32/32、越权 10/10 拒绝）
+  5. `comfyui-video-workflow` — ComfyUI 本地视频工作流（单卡 RTX 5090 · MiniMax-H3 int8 + qwen-image-2.1）
+- **开源与工程工具**：[`skill-guard`](https://github.com/Sun-rise-dev/skill-guard)（零依赖 Agent Skill / MCP 安全审计）与 `Career-Ops 中文定制工作台`（显式署名上游）
+- **隐私与脱敏底线**：全站不暴露真实雇主/客户公司简称，不公开手机号，由 `src/data-integrity.test.ts` 自动化门禁守卫
 
-## 本地开发
+## 本地开发与校验
 
 ```bash
-npm install
-npm run dev      # 开发服务器
-npm run lint
-npm test
-npm run build    # 产出 dist/，由 GitHub Pages 部署
-npm run preview
+npm ci
+npm run dev      # 本地开发（默认端口 5180）
+npm run lint     # ESLint 严格校验
+npm test         # Vitest 单元测试 + 脱敏与数据一致性门禁
+npm run build    # TypeScript 编译 + Vite 生产打包
+npm run preview  # 本地预览生产产物
 ```
 
-## 内容维护
+## 内容维护索引
 
-| 文件 | 用途 |
+| 文件 | 职责 |
 |------|------|
-| `src/config.ts` | 真名、岗位、城市、到岗、薪资、职责边界（唯一来源） |
-| `src/works.ts` | 五项作品详情（六段叙事 + 物证） |
-| `src/content.ts` | 交付方法论六步 |
-| `public/cases/` | 脱敏截图与交付流程图 |
+| `src/config.ts` | 姓名、岗位定位、地域/到岗、首屏遥测指标、脱敏邮箱与 GitHub |
+| `src/works.ts` | 五项生产交付完整档案（业务判断、边界切分、动作、风控、量化指标） |
+| `src/content.ts` | FDE 边界决策模型、五大核心能力、技术栈分层、开源工具、脱敏履历与教育背景 |
+| `src/components/SystemBlueprint.tsx` | 五项交付项目对应的原创定制 SVG 系统架构蓝图 |
+| `public/cases/` | 健康中心预约系统双实体脱敏截图（`wellness-a/`、`wellness-b/`） |
 
-新增作品时：在 `works.ts` 增加一项即可，路由合法 id 由数据源自动派生（`#/cases/:id`）。
+## 路由与旧链接兼容
 
-## 路由
+- `#/` — 主页（概览 → 交付案例 → 核心能力 → 开源工具 → 履历背景 → 联系）
+- `#/cases/:id` — 交付档案详情深链（支持新标签打开与上下篇切换）
+- 旧深链平滑兼容：`enterprise-booking → wellness-booking`、`clinic-agent` / `tcm-clinic → clinic-data-monitor`、`dm-agent` / `car-shop → 履历区`、`job-workbench` / `jd-matcher → 开源区`
 
-- `#/` — 主页（封面 → 作品 → 方法 → 关于 → 联系）
-- `#/cases/:id` — 作品详情深链（可复制、新标签打开）
-- 旧路径 `#/agents` `#/cases` `#/tools` 等会重定向到现行章节
-- 旧 id `car-shop` / `tcm-clinic` 映射到 `dm-agent` / `clinic-agent`
-- 原油猴项目链接 `#/cases/jd-matcher` 映射到新的 `job-workbench` 详情
+## CI 与部署门禁
 
-## 部署
+推送 `main` 触发 `.github/workflows/deploy.yml`：
 
-推送到 `main` 触发 `.github/workflows/deploy.yml`：
-
-`lint → test → build → 体积门禁 → GitHub Pages`
-
-体积门禁：`dist` ≤ 4MB，且不得包含 `judeng/`；主 JS gzip ≤ 100KB。
-
-功能开发请在独立分支进行，确认后再合并 `main`，避免未验收内容上线。
-
-## 技术栈
-
-React 19 · Vite · Tailwind CSS · Vitest · GitHub Pages（Hash 路由）
+`lint → test → build → 体积门禁（dist ≤ 4MB，主 JS gzip ≤ 100KB）→ GitHub Pages`

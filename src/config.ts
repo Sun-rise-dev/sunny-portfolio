@@ -1,84 +1,104 @@
 /**
- * 站点品牌与求职信息 — 城市/到岗/岗位/职责边界的唯一来源
+ * 站点品牌、求职定位与脱敏联系配置 — 全站唯一事实源
+ * 隐私红线：不出现真实公司全称/客户简称，不公开手机号
  */
+
+export interface SocialLink {
+  name: string
+  url: string
+  label: string
+}
+
+export interface HeroStat {
+  label: string
+  value: string
+  unit?: string
+  context: string
+  tone: 'cyan' | 'amber' | 'emerald'
+}
 
 const config = {
   /** 对外真名（首屏主标题） */
   realName: '孙炜烁',
-
   name: 'Sunny',
-
   initials: 'S',
 
-  siteTitle: '孙炜烁 | AI 应用落地 · 实施交付',
+  /** 浏览器标题与 SEO 标识 */
+  siteTitle: '孙炜烁 | AI 解决方案 · 应用实施 · 项目交付（FDE）',
+  brandCode: 'SUNNY // FDE.ARCHIVE',
 
-  brandName: 'SUNNY',
-
-  brandSub: 'portfolio.dev',
-
-  /** 目标岗位 */
-  title: 'AI 应用落地 / 实施交付',
-
-  level: 'Junior',
-
-  city: '北京',
-
-  salary: '10k–13k',
-
+  /** 最新简历求职定位 */
+  title: 'AI 解决方案 / 应用实施 / 项目交付（FDE）',
+  shortRole: 'AI 解决方案 · FDE 交付',
+  ageLabel: '24 岁',
+  experienceYears: '2 年经验',
+  locationScope: '全国重点城市可到岗',
   availability: '一周内到岗',
+  statusText: 'AVAILABLE · 全国重点城市 · 一周内到岗',
 
-  tagline: '需求确认 → 配置上线 → 交付验收。把 AI 和系统做成客户能用的东西。',
+  /** 首屏核心主张（直击 FDE 核心区分度） */
+  headlinePrinciple: '不止让「服务存活」，更让「业务链路可用」。',
 
-  /** SEO / 页脚描述；措辞对齐辅助执行，避免「主导」 */
+  /** 首屏定位副文案 */
+  tagline:
+    '专注无自有产品的企业定制化 AI 交付：走入实体业务梳理痛点，判断哪些环节交给 AI、哪些交给确定性规则与原系统、哪些保留人工，以私有化与数据安全为底线完成立项至验收全链路落地。',
+
+  /** SEO 与页脚精炼摘要（脱敏） */
   description:
-    'AI 应用落地与实施交付（Junior）。参与 B2B 健康预约系统 0→1 与 Fork 独立部署、Coze 智能客服 + 飞书通知集成；擅长需求确认表、规则配置与验收文档，不对 GMV/转化负责。',
+    '孙炜烁，AI 解决方案 / 应用实施 / 项目交付（FDE），2 年经验，全国重点城市可一周内到岗。端到端交付诊所本地脱敏数据层、茶饮 AI 库存系统（13 周 93% 自动处理）、多实体健康中心预约系统及 RTX 5090 私有化知识库。',
 
-  statusText: 'Available · 2026 Q3',
+  /** 首屏右侧「生产交付遥测面板」核心指标 — 100% 源自最新简历 */
+  heroStats: [
+    {
+      label: '自动处理率',
+      value: '93%',
+      context: '茶饮 AI 库存 · 13 周真实生产数据',
+      tone: 'emerald',
+    },
+    {
+      label: '周对账耗时',
+      value: '8h → 1h',
+      context: '去重拦截 179 条 · 盘点误差 6%',
+      tone: 'cyan',
+    },
+    {
+      label: '越权拦截 / 召回',
+      value: '10/10',
+      context: 'RTX 5090 私有知识库 · 证据召回 32/32',
+      tone: 'amber',
+    },
+    {
+      label: '新增硬件成本',
+      value: '¥0',
+      context: '办公电脑本地脱敏路由 · LiteLLM 白名单',
+      tone: 'cyan',
+    },
+  ] as HeroStat[],
 
-  serialLabel: 'N° 001 / 实施交付',
-
-  tags: [
-    'AI 应用落地',
-    '实施交付',
-    '需求确认',
-    'Coze 智能体',
-    '飞书集成',
-    'Node.js 配置',
-    'Cursor',
-    'Claude Code',
-    '交付验收',
-    'Prompt + RAG',
-  ],
+  /** 脱敏邮箱（全站不暴露手机号） */
+  emailAddress: 'sunfree2001@outlook.com',
+  contactEmail: 'mailto:sunfree2001@outlook.com',
+  githubUrl: 'https://github.com/Sun-rise-dev',
 
   socialLinks: [
-    { name: 'GitHub', url: 'https://github.com/Sun-rise-dev' },
-    { name: 'Email', url: 'mailto:sunfree2001@outlook.com' },
-  ],
+    {
+      name: 'GitHub',
+      url: 'https://github.com/Sun-rise-dev',
+      label: 'Sun-rise-dev',
+    },
+    {
+      name: 'Email',
+      url: 'mailto:sunfree2001@outlook.com',
+      label: 'sunfree2001@outlook.com',
+    },
+  ] as SocialLink[],
 
-  contactEmail: 'mailto:sunfree2001@outlook.com',
+  /** 个人形象照（复用仓库已有脱敏证件照） */
+  profileImage: `${import.meta.env.BASE_URL}character-bg.jpg`,
+  profileImagePosition: 'center 20%',
 
-  /** 求职意向片段 — 由唯一字段拼装，避免多处硬编码 */
-  get jobIntent() {
-    return [this.title, this.level, this.city, this.salary, this.availability]
-  },
-
-  /** 职责边界 — 与投递版简历一致 */
-  boundaryStatement:
-    '擅长需求确认与交付验收；接受功能/规则类反馈迭代；不对获客、转化、GMV 等 growth 结果负责。',
-
-  /** 早期背景一句（非主路径作品） */
-  earlyBackground:
-    '早期经历包括门店私信运营与内容自动化实践；主路径以 B2B 预约交付与智能客服为准。',
-
-  ctaText: '联系我 ↗',
-
-  backgroundImage: `${import.meta.env.BASE_URL}character-bg.jpg`,
-  backgroundPosition: 'center 22%',
-
-  /** 线上唯一地址 */
+  /** 线上部署地址 */
   siteUrl: 'https://sun-rise-dev.github.io/sunny-portfolio/',
 }
-
-export type SocialLink = { name: string; url: string }
 
 export default config
