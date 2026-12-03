@@ -262,7 +262,10 @@ const LEGACY_WORK_ALIASES: Record<string, CaseId> = {
   'enterprise-booking': 'booking-fork',
   'wellness-booking': 'booking-fork',
   'clinic-agent': 'clinic-data-layer',
+  'clinic-data-monitor': 'clinic-data-layer',
   'tcm-clinic': 'clinic-data-layer',
+  'clinic-private-rag': 'private-rag-kb',
+  'comfyui-video-workflow': 'multi-store-workflow',
   'dm-agent': 'multi-store-workflow',
   'car-shop': 'multi-store-workflow',
   'job-workbench': 'multi-store-workflow',
@@ -274,8 +277,12 @@ const LEGACY_SECTION_MAP: Record<string, SectionId> = {
   cases: 'works',
   agents: 'works',
   tools: 'works',
+  works: 'works',
   methodology: 'methodology',
+  capabilities: 'methodology',
+  opensource: 'works',
   about: 'about',
+  experience: 'about',
   contact: 'contact',
 }
 
