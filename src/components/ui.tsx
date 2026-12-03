@@ -30,8 +30,8 @@ export function Counter({
     if (!started) return
     let s: number | null = null
     const startTime = performance.now()
-    // 减少动效时几乎瞬时到达终值
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1800
+    // 减少动效时几乎瞬时到达终值；正常模式下 850ms 干脆落定，避免首屏停顿感
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 850
     const animate = (now: number) => {
       const p = Math.min((now - startTime) / duration, 1)
       const eased = 1 - Math.pow(1 - p, 3)

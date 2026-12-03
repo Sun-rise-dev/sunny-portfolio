@@ -1,5 +1,6 @@
 /**
  * 应用根组件 — Hash 路由（主页 / 作品详情）+ ErrorBoundary + 懒加载详情
+ * 根节点使用 overflow-x-clip 而非 overflow-x-hidden，确保滚动叙事的 position: sticky 正常工作
  */
 import React, { Suspense, lazy } from 'react'
 import './index.css'
@@ -77,13 +78,15 @@ export default function App() {
 
   useDocumentTitle(page, activeCaseId)
 
-  /** 打开详情前记录主页滚动，便于返回恢复 */
+  /** 打开详情前记录主页滚动位置，返回时可无感恢复 */
   const openCase = React.useCallback(
     (id: CaseId) => {
-      homeScrollY.current = window.scrollY
+      if (page === 'home') {
+        homeScrollY.current = window.scrollY
+      }
       nav('case', id)
     },
-    [nav]
+    [nav, page]
   )
 
   const handleNavSection = React.useCallback(
@@ -103,7 +106,8 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-paper text-ink overflow-x-hidden">
+      {/* 关键：必须使用 overflow-x-clip，使用 overflow-x-hidden 会破坏所有子孙元素的 position: sticky */}
+      <div className="min-h-screen bg-paper text-ink overflow-x-clip">
         <a href="#main-content" className="skip-link">
           跳转到主内容
         </a>
@@ -112,7 +116,7 @@ export default function App() {
           {activeCase ? (
             <Suspense
               fallback={
-                <div className="min-h-screen flex items-center justify-center text-ink-faint text-sm">
+                <div className="min-h-screen bg-obsidian text-bone-faint flex items-center justify-center text-sm font-mono">
                   加载交付档案…
                 </div>
               }
@@ -120,6 +124,7 @@ export default function App() {
               <CaseDetailPage
                 data={activeCase}
                 onBack={() => handleNavSection('works')}
+                onSelectCase={openCase}
               />
             </Suspense>
           ) : (

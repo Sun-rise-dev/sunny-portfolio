@@ -1,37 +1,37 @@
 /**
- * 作品集类型 — 统一五项核心作品（系统 / Agent / 工具）与章节锚点
+ * 作品集核心类型定义 — 滚动叙事案例、方法论步骤与路由锚点
  */
 
-/** 页面两态：主页 / 作品详情 */
+/** 页面两态：滚动叙事主页 / 完整交付档案详情页 */
 export type PageId = 'home' | 'case'
 
-/** 主页章节锚点（招聘判断路径） */
+/** 主页章节锚点（招聘阅读路径：封面 → 滚动叙事案例 → 交付方法 → 实操边界 → 联系） */
 export type SectionId = 'hero' | 'works' | 'methodology' | 'about' | 'contact'
 
 /** 作品分类 */
 export type WorkKind = 'system' | 'agent' | 'tool'
 
-/** 五项核心作品 id */
+/** 五项核心作品唯一标识（与最新生产交付履历完全对齐） */
 export type WorkId =
-  | 'enterprise-booking'
-  | 'wellness-booking'
-  | 'clinic-agent'
-  | 'dm-agent'
-  | 'job-workbench'
+  | 'clinic-data-layer'
+  | 'tea-ai-inventory'
+  | 'private-rag-kb'
+  | 'booking-fork'
+  | 'multi-store-workflow'
 
 /** @deprecated 兼容旧命名，等同 WorkId */
 export type CaseId = WorkId
 
-/** 物证截图 */
+/** 脱敏物证截图 */
 export interface WorkImage {
   src: string
   caption: string
-  /** 显式宽高，降低 CLS */
+  /** 显式宽高，降低 CLS 布局偏移 */
   width?: number
   height?: number
 }
 
-/** 量化成果 */
+/** 量化成果指标 */
 export interface Metric {
   label: string
   value: number | string
@@ -46,7 +46,7 @@ export interface ArchNode {
   desc: string
 }
 
-/** 核心动作步骤 */
+/** 关键交付动作步骤 */
 export interface WorkAction {
   step: number
   title: string
@@ -54,30 +54,48 @@ export interface WorkAction {
   desc: string
 }
 
-/** Fork / 二次开发项目的上游署名，避免把开源原作误写为个人原创 */
+/** 开源二次开发或定制项目的上游署名 */
 export interface WorkAttribution {
   name: string
   url: string
   note: string
 }
 
-/** 统一作品详情（六段叙事） */
+/** 滚动叙事核心三拍：现场困境 → 架构取舍 → 线上验收 */
+export interface StoryBeats {
+  /** 章节眉标（例如 01 · 医疗旁路与本地脱敏） */
+  chapterLabel: string
+  /** 现场最真实的问题冲突 */
+  conflict: string
+  /** 最关键的架构与取舍判断 */
+  decision: string
+  /** 一句话可核验线上结果 */
+  outcome: string
+  /** 右侧固定舞台的状态标签（例如 持续运行中 · 零新增硬件） */
+  stageStatus: string
+  /** 右侧舞台的蓝图类型标识 */
+  blueprintType: 'clinic-bypass' | 'tea-rules' | 'private-rag' | 'booking-gallery' | 'multi-store'
+}
+
+/** 统一作品交付档案（同时驱动滚动叙事主页与六段式详情页） */
 export interface PortfolioItem {
   id: WorkId
   kind: WorkKind
-  /** 列表/导航短标签 */
+  /** 列表与舞台短分类标签 */
   kindLabel: string
   title: string
   industry: string
   period: string
   role: string
-  /** 卡片一句话摘要 */
+  /** 一句话交付摘要 */
   summary: string
-  /** 首屏索引用的交付物关键词 */
+  /** 核心交付物标签 */
   deliverables: string[]
-  /** 可验证方式说明 */
+  /** 可验证方式与隐私脱敏说明 */
   proofHint: string
-  /** 基于开源项目定制时必须展示上游来源 */
+  /** 滚动叙事专属剧本字段 */
+  story: StoryBeats
+  /** 涉及开源项目定制时的上游署名 */
   attribution?: WorkAttribution
   background: {
     industry: string
@@ -104,11 +122,31 @@ export type Case = PortfolioItem
 export type CaseImage = WorkImage
 export type CaseAction = WorkAction
 
-/** 方法论步骤 */
+/** 交付方法论步骤 */
 export interface MethodStep {
   step: number
   title: string
+  /** 工程化短句原则 */
+  principle: string
   definition: string
   points: string[]
   relatedCase?: WorkId
+}
+
+/** 实操经历时间线条目 */
+export interface ExperienceEntry {
+  period: string
+  organization: string
+  role: string
+  badge: string
+  summary: string
+  highlights: string[]
+}
+
+/** 工程能力账本分组 */
+export interface CapabilityGroup {
+  code: string
+  title: string
+  items: string[]
+  note: string
 }

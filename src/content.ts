@@ -1,54 +1,59 @@
 /**
- * 方法论内容 — Agent/工具已并入 works.ts，此处仅保留交付六步法
+ * 交付方法论数据 — 从现场需求判断到多站点复制的六步工程纪律
  */
 import type { MethodStep } from './types'
 
-/** AI 落地六步法：与五项作品详情交叉引用 */
+/** 现场 AI 交付六步法：每一条均对应真实生产项目案例 */
 export const methodology: MethodStep[] = [
   {
     step: 1,
-    title: '需求确认',
-    definition: '与客户或负责人对齐边界、规则与验收标准，书面归档后再动手。',
-    points: ['起草确认单：开放期、服务项目、时段容量、例外规则', '明确交付物与不对 growth 指标负责'],
-    relatedCase: 'enterprise-booking',
+    title: '现场判断与最小入侵',
+    principle: '先问「要不要换系统」，再决定「在哪里加 AI」',
+    definition: '深入甲方一线盘点角色、流程与抵触成本，优先通过只读旁路或低门槛入口解决最痛的断点，绝不为了上 AI 强行推翻客户原系统。',
+    points: ['书面确认开放范围、验收口径与例外规则，避免交付扯皮', '尽量保留一线原有系统与操作习惯，把切换摩擦降到最低'],
+    relatedCase: 'clinic-data-layer',
   },
   {
     step: 2,
-    title: '规则配置',
-    definition: '把确认后的规则写入 JSON / 配置表，避免硬编码，便于验收对照。',
-    points: ['schedule-config 驱动时段与容量', '配置变更可追溯、可回滚'],
-    relatedCase: 'enterprise-booking',
+    title: 'AI 与确定性规则划界',
+    principle: '让大模型处理非标语义，让确定性代码守住账目精度',
+    definition: '明确哪些环节交给 LLM 理解提取、哪些交给确定性规则引擎做配方换算与冲突校验、哪些保留人工审核兜底。',
+    points: ['商品别名、BOM 配方与单位换算绝不依赖大模型心算', '低置信度歧义与异常单据自动转入人工复核队列'],
+    relatedCase: 'tea-ai-inventory',
   },
   {
     step: 3,
-    title: '开发与集成',
-    definition: '用 Cursor + Claude Code 实现预约/API/后台，或配置 Coze + 飞书通知。',
-    points: ['Node 原生或 Agent 配置，优先可维护', '采集字段与下游通知 schema 一一对应'],
-    relatedCase: 'wellness-booking',
+    title: '数据隔离与零冗余部署',
+    principle: '敏感字段不离本地，算力选型贴合客户真实预算',
+    definition: '通过 LiteLLM 路由白名单、本地量化模型与内网 RBAC 知识库分权，在零新增硬件或单卡环境下守住数据合规红线。',
+    points: ['姓名、电话、病历等 PII 字段强制走本地模型处理', '多实体项目采用独立目录、独立端口与 Nginx 隔离部署'],
+    relatedCase: 'private-rag-kb',
   },
   {
     step: 4,
-    title: '部署上线',
-    definition: '独立实例、端口与数据隔离；Nginx 反代与启动脚本一并交付。',
-    points: ['Fork 客户互不干扰', '交付运维说明与账号（脱敏展示）'],
-    relatedCase: 'enterprise-booking',
+    title: '上线前量化评测与红队测试',
+    principle: '绝不靠“试聊两句挺准”就把系统交到客户手里',
+    definition: '上线前必须建立人工复核题集、检索证据召回率核对、跨角色越权测试以及并发压测，用真实通过率决定能否放行。',
+    points: ['40 题业务复核集 + 检索证据出处逐条核验', '双账号跨权测试 10/10 拒绝 + 高峰并发预约冲突压测'],
+    relatedCase: 'private-rag-kb',
   },
   {
     step: 5,
-    title: '验收交付',
-    definition: '功能验证、压测、测试数据清理；导出与对账能力可演示。',
-    points: ['并发预约模拟', '明细 + 对账表导出', 'Agent 链路可现场演示'],
-    relatedCase: 'clinic-agent',
+    title: '区分「服务存活」与「业务链路可用」',
+    principle: '把巡检、去重、告警与故障演练做成交付标配',
+    definition: '容器没挂不代表业务没坏——补齐定时巡检、重复提交拦截、负库存/待审积压监控与故障恢复演练，移交可读可执行的维护手册。',
+    points: ['每 2 小时业务巡检 + 飞书脱敏告警，把错漏拦在发生之前', '上线前完成三类故障演练与备份还原验证，移交维护手册'],
+    relatedCase: 'clinic-data-layer',
   },
   {
     step: 6,
-    title: '复制与扩展',
-    definition: '把验证过的基座 Fork 给下一客户，或扩展通知/webhook 渠道。',
+    title: '配置抽象与多站点标准化复制',
+    principle: '1 个标杆跑通之后，把变化抽进配置，把基座复用到 N 个现场',
+    definition: '把首站点验证过的规则、提示词模板与导出结构抽离成配置文件与操作指南，让第二个实体或十余家门店低风险快速复用。',
     points: [
-      '新客户 = 新实例 + 新规则配置，代码基座复用',
-      'Agent 通知 schema 固定，渠道可切换飞书/群/webhook',
-      '不对「已落地连锁 Rollout」作虚假陈述',
+      '健康中心预约基座通过 schedule-config 独立 Fork 复用至新实体',
+      '新媒体 Dify 工作流从单店 5 人样板标准化推广至 19+ 家分店',
     ],
-    relatedCase: 'wellness-booking',
+    relatedCase: 'booking-fork',
   },
 ]

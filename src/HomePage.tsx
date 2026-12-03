@@ -1,5 +1,5 @@
 /**
- * 主页 — 招聘判断路径：封面 → 作品 → 方法 → 关于 → 联系
+ * 主页 — 明暗双幕交替滚动叙事路径：暖石膏封面 → 曜石案例剧场 → 暖石膏方法论 → 能力边界 → 曜石联系封底
  */
 import { useEffect, useRef, type RefObject } from 'react'
 import type { CaseId, SectionId } from './types'
@@ -44,15 +44,15 @@ export default function HomePage({
     } else if (restoreScrollRef.current > 0) {
       window.scrollTo({ top: restoreScrollRef.current, behavior: 'instant' })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅首次挂载
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅首次挂载恢复锚点或滚动位置
   }, [])
 
   return (
     <div ref={rootRef}>
       <DotsNav active={active} />
-      <HeroSection />
+      <HeroSection openCase={openCase} />
       <WorksSection openCase={openCase} />
-      <MethodologySection />
+      <MethodologySection openCase={openCase} />
       <AboutSection />
       <ContactSection />
     </div>

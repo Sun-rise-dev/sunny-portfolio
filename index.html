@@ -3,37 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- CSP：自身资源；允许内联 style（React style prop） -->
+    <!-- 严格 CSP：所有静态资源与字体均自托管/使用系统栈，保证国内访问零外链阻塞 -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
-    <meta name="theme-color" content="#faf7f2" />
+    <meta name="theme-color" content="#0f1113" />
     <link rel="canonical" href="https://sun-rise-dev.github.io/sunny-portfolio/" />
-    <title>孙炜烁 | AI 应用落地 · 实施交付</title>
-    <meta name="description" content="孙炜烁，AI 应用落地与实施交付（Junior）。B2B 健康预约系统 0→1 与 Fork 部署、Coze 智能客服 + 飞书通知；擅长需求确认与交付验收，北京求职。" />
-    <meta name="keywords" content="孙炜烁,AI应用落地,实施交付,Junior,Coze,飞书,B2B预约,CareerOps,北京求职" />
+    <title>孙炜烁 | AI 解决方案 · 应用实施与项目交付（FDE）</title>
+    <meta
+      name="description"
+      content="孙炜烁，AI 解决方案 / 应用实施 / 项目交付（FDE）。真实线上私有化交付档案：医疗旁路脱敏数据服务、茶饮 AI 库存系统（93% 自动处理率）、内网私有化 RAG 知识库与多实体预约隔离复用。"
+    />
+    <meta
+      name="keywords"
+      content="孙炜烁,FDE,AI解决方案,AI应用实施,项目交付,Dify,RAGFlow,LiteLLM,vLLM,飞书集成,Supabase,私有化部署"
+    />
     <meta name="author" content="孙炜烁" />
     <meta name="robots" content="index,follow" />
 
-    <!-- Open Graph -->
+    <!-- Open Graph 分享卡片元数据 -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="孙炜烁 | AI 应用落地 · 实施交付" />
-    <meta property="og:description" content="孙炜烁，AI 应用落地与实施交付（Junior）。五项核心作品：预约系统、智能客服、CareerOps 定制工作台；北京 · 一周内到岗。" />
+    <meta property="og:title" content="孙炜烁 | AI 解决方案 · 应用实施与项目交付（FDE）" />
+    <meta
+      property="og:description"
+      content="五个在真实现场持续运行的 AI 交付档案：医疗旁路脱敏、茶饮 93% 自动库存核算、内网 10/10 越权拦截知识库、多实体预约 Fork 与 19+ 门店工作流推广。"
+    />
     <meta property="og:url" content="https://sun-rise-dev.github.io/sunny-portfolio/" />
     <meta property="og:image" content="https://sun-rise-dev.github.io/sunny-portfolio/og-cover.svg" />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:site_name" content="孙炜烁作品集" />
+    <meta property="og:site_name" content="孙炜烁 · AI 现场交付档案" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="孙炜烁 | AI 应用落地 · 实施交付" />
-    <meta name="twitter:description" content="孙炜烁，AI 应用落地与实施交付（Junior）。五项核心作品：预约系统、智能客服、CareerOps 定制工作台；北京 · 一周内到岗。" />
+    <meta name="twitter:title" content="孙炜烁 | AI 解决方案 · 应用实施与项目交付（FDE）" />
+    <meta
+      name="twitter:description"
+      content="真实线上 AI 私有化交付档案：旁路只读、敏感数据本地脱敏、AI 与确定性规则划界、上线前量化评测与多站点复制。"
+    />
     <meta name="twitter:image" content="https://sun-rise-dev.github.io/sunny-portfolio/og-cover.svg" />
 
     <link rel="icon" type="image/svg+xml" href="./og-cover.svg" />
 
-    <!-- JSON-LD：Person + CreativeWork -->
+    <!-- JSON-LD 结构化身份与作品声明 -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -42,20 +54,20 @@
             "@type": "Person",
             "name": "孙炜烁",
             "alternateName": "Sunny",
-            "jobTitle": "AI 应用落地 / 实施交付",
-            "description": "AI 应用落地与实施交付（Junior）。擅长需求确认、规则配置与交付验收。",
+            "jobTitle": "AI 解决方案 / 应用实施 / 项目交付（FDE）",
+            "description": "面向甲方真实业务现场的 AI 定制化私有部署与端到端项目交付。",
             "url": "https://sun-rise-dev.github.io/sunny-portfolio/",
             "email": "sunfree2001@outlook.com",
-            "address": { "@type": "PostalAddress", "addressLocality": "北京", "addressCountry": "CN" },
+            "address": { "@type": "PostalAddress", "addressCountry": "CN" },
             "sameAs": ["https://github.com/Sun-rise-dev"]
           },
           {
             "@type": "CreativeWork",
-            "name": "孙炜烁求职作品集",
+            "name": "孙炜烁 · AI 现场交付档案",
             "url": "https://sun-rise-dev.github.io/sunny-portfolio/",
             "author": { "@type": "Person", "name": "孙炜烁" },
             "inLanguage": "zh-CN",
-            "about": "B2B 预约系统、Coze 智能客服与 CareerOps 定制求职工作台的交付档案"
+            "about": "医疗旁路 AI 数据服务、茶饮 AI 库存系统、内网私有化 RAG 知识库与 B2B 预约隔离交付档案"
           }
         ]
       }
